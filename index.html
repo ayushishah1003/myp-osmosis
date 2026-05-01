@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Osmosis — MYP Sciences</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A2540;--navy-mid:#1B3A5C;--navy-pale:#E6EDF5;--gold:#C9A961;--gold-pale:#FAF7EE;--bg:#F5F2EC;--ink:#2C2C2C;--ink2:#4A4A4A;--ink3:#7A7A7A;--border:#DDD8CE;--white:#fff;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--ink);}
+header{background:var(--navy);padding:1.2rem 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;}
+header h1{color:#fff;font-size:1.3rem;font-weight:800;}
+.tag{background:var(--gold);color:var(--navy);font-size:11px;font-weight:800;padding:3px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:.05em;}
+.container{max-width:920px;margin:0 auto;padding:2rem 1.5rem;}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start;}
+.card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;}
+.card-title{font-size:13px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem;}
+svg#cell{width:100%;border-radius:12px;display:block;}
+.slider-row{margin-bottom:1rem;}
+.slider-label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:5px;}
+.slider-label span{font-family:'DM Mono',monospace;color:var(--navy);}
+input[type=range]{width:100%;accent-color:var(--navy);cursor:pointer;}
+.result-panel{background:var(--navy-pale);border-radius:12px;padding:1rem;margin-top:.75rem;text-align:center;}
+.result-type{font-size:1.1rem;font-weight:800;color:var(--navy);margin-bottom:4px;}
+.result-sub{font-size:13px;color:var(--ink3);}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.75rem;}
+.metric{background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+.metric-val{font-size:1.3rem;font-weight:800;color:var(--navy);font-family:'DM Mono',monospace;}
+.metric-lbl{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
+.ib-box{background:var(--gold-pale);border:1.5px solid var(--gold);border-radius:12px;padding:1rem;margin-top:1rem;font-size:13px;color:#6a4a08;line-height:1.65;}
+.ib-box strong{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.scenario-btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem;}
+.scenario-btn{flex:1;padding:7px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);font-family:'Nunito',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;color:var(--ink2);}
+.scenario-btn:hover,.scenario-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+footer{text-align:center;padding:1.5rem;font-size:12px;color:var(--ink3);border-top:1px solid var(--border);}
+@media(max-width:640px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Osmosis — Cell Water Potential</h1>
+  <span class="tag">MYP Sciences · Cells &amp; Transport</span>
+</header>
+<div class="container">
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">Cell Membrane — Live View</div>
+      <svg id="cell" viewBox="0 0 480 300"></svg>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Solution Controls</div>
+        <div class="scenario-btn-row">
+          <button class="scenario-btn" onclick="setScenario('hypo',this)">Hypotonic</button>
+          <button class="scenario-btn active" onclick="setScenario('iso',this)">Isotonic</button>
+          <button class="scenario-btn" onclick="setScenario('hyper',this)">Hypertonic</button>
+        </div>
+        <div class="slider-row">
+          <div class="slider-label">Internal Solute Conc. <span id="iv">30 mM</span></div>
+          <input type="range" id="internal" min="5" max="100" value="30">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label">External Solute Conc. <span id="ev">30 mM</span></div>
+          <input type="range" id="external" min="5" max="100" value="30">
+        </div>
+        <div class="result-panel">
+          <div class="result-type" id="result-type">Isotonic</div>
+          <div class="result-sub" id="result-sub">No net water movement</div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="metric-val" id="rate-val">0</div><div class="metric-lbl">Net flux rate</div></div>
+          <div class="metric"><div class="metric-val" id="size-val">100%</div><div class="metric-lbl">Cell volume</div></div>
+          <div class="metric"><div class="metric-val" id="wp-in">−0.3</div><div class="metric-lbl">ψ inside (MPa)</div></div>
+          <div class="metric"><div class="metric-val" id="wp-out">−0.3</div><div class="metric-lbl">ψ outside (MPa)</div></div>
+        </div>
+      </div>
+      <div class="ib-box">
+        <strong>IB Connection</strong>
+        Osmosis is the passive movement of water across a semi-permeable membrane from a region of higher water potential to lower water potential. Net movement stops when water potentials equalise.
+      </div>
+    </div>
+  </div>
+</div>
+<footer>Fountainhead School · IB Simulation Library · Built with Claude AI</footer>
+<script>
+const svg = document.getElementById('cell');
+let inConc = 30, exConc = 30;
+let cellSize = 100, targetSize = 100;
+let molecules = [];
+const W=480, H=300;
+
+function initMolecules() {
+  molecules = [];
+  for(let i=0;i<60;i++) {
+    const isInside = Math.random() < 0.5;
+    const isWater = Math.random() < 0.6;
+    molecules.push({
+      inside: isInside,
+      isWater,
+      x: isInside ? 180+Math.random()*120 : (Math.random()<0.5?20+Math.random()*120:340+Math.random()*120),
+      y: 40+Math.random()*220,
+      vx: (Math.random()-.5)*1.5,
+      vy: (Math.random()-.5)*1.5,
+      r: isWater ? 5 : 7,
+      crossing: false,
+      crossDir: 0,
+    });
+  }
+}
+
+function setScenario(type, btn) {
+  document.querySelectorAll('.scenario-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(type==='hypo'){inConc=30;exConc=10;document.getElementById('internal').value=30;document.getElementById('external').value=10;}
+  else if(type==='iso'){inConc=30;exConc=30;document.getElementById('internal').value=30;document.getElementById('external').value=30;}
+  else{inConc=30;exConc=70;document.getElementById('internal').value=70;document.getElementById('external').value=70;}
+  document.getElementById('iv').textContent=inConc+' mM';
+  document.getElementById('ev').textContent=exConc+' mM';
+}
+
+document.getElementById('internal').addEventListener('input',e=>{inConc=+e.target.value;document.getElementById('iv').textContent=inConc+' mM';});
+document.getElementById('external').addEventListener('input',e=>{exConc=+e.target.value;document.getElementById('ev').textContent=exConc+' mM';});
+
+function draw() {
+  svg.innerHTML = '';
+  const cx=W/2, cy=H/2;
+  const cellR = (cellSize/100)*80;
+
+  // Background (external solution)
+  const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  bg.setAttribute('width',W);bg.setAttribute('height',H);
+  const extAlpha = Math.min(exConc/100*0.4,0.4);
+  bg.setAttribute('fill',`rgba(41,128,185,${extAlpha+0.05})`);
+  svg.appendChild(bg);
+
+  // Membrane glow
+  const glow = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  glow.setAttribute('cx',cx);glow.setAttribute('cy',cy);
+  glow.setAttribute('r',cellR+6);
+  glow.setAttribute('fill','none');
+  glow.setAttribute('stroke','rgba(201,169,97,0.3)');
+  glow.setAttribute('stroke-width','12');
+  svg.appendChild(glow);
+
+  // Cell interior
+  const cell = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  cell.setAttribute('cx',cx);cell.setAttribute('cy',cy);
+  cell.setAttribute('r',cellR);
+  const intAlpha = Math.min(inConc/100*0.3,0.3);
+  cell.setAttribute('fill',`rgba(45,122,79,${intAlpha+0.1})`);
+  cell.setAttribute('stroke','#C9A961');
+  cell.setAttribute('stroke-width','3');
+  svg.appendChild(cell);
+
+  // Membrane channels (dots)
+  for(let a=0;a<360;a+=18) {
+    const rad = a*Math.PI/180;
+    const px = cx + (cellR)*Math.cos(rad);
+    const py = cy + (cellR)*Math.sin(rad);
+    const ch = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    ch.setAttribute('cx',px);ch.setAttribute('cy',py);ch.setAttribute('r',3.5);
+    ch.setAttribute('fill','#C9A961');
+    svg.appendChild(ch);
+  }
+
+  // Molecules
+  molecules.forEach(m => {
+    const isWaterColor = m.isWater ? 'rgba(100,180,255,0.85)' : 'rgba(255,140,60,0.85)';
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',m.x);c.setAttribute('cy',m.y);c.setAttribute('r',m.r);
+    c.setAttribute('fill',isWaterColor);
+    c.setAttribute('stroke',m.isWater?'rgba(50,130,220,0.5)':'rgba(200,80,20,0.5)');
+    c.setAttribute('stroke-width','1');
+    svg.appendChild(c);
+    if(!m.isWater){
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x',m.x);t.setAttribute('y',m.y+3);
+      t.setAttribute('text-anchor','middle');t.setAttribute('font-size','6');
+      t.setAttribute('font-family','DM Mono,monospace');t.setAttribute('fill','#fff');
+      t.setAttribute('font-weight','bold');t.textContent='S';
+      svg.appendChild(t);
+    }
+  });
+
+  // Labels
+  const diff = inConc - exConc;
+  const arrows = Math.abs(diff) > 5 ? 3 : 0;
+  if(arrows > 0) {
+    const dir = diff < 0 ? -1 : 1; // water moves away from high solute
+    for(let i=0;i<arrows;i++) {
+      const ay = H/3 + i*(H/6);
+      const ax1 = dir<0 ? cx-cellR-50 : cx+cellR+10;
+      const ax2 = ax1 + dir*(-40);
+      const arr = document.createElementNS('http://www.w3.org/2000/svg','line');
+      arr.setAttribute('x1',ax1);arr.setAttribute('y1',ay);
+      arr.setAttribute('x2',ax2);arr.setAttribute('y2',ay);
+      arr.setAttribute('stroke','rgba(100,180,255,0.8)');
+      arr.setAttribute('stroke-width','2.5');
+      arr.setAttribute('marker-end','url(#arrow)');
+      svg.appendChild(arr);
+    }
+    const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+    defs.innerHTML=`<marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="rgba(100,180,255,0.8)"/></marker>`;
+    svg.insertBefore(defs,svg.firstChild);
+  }
+
+  // Labels
+  const extLbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+  extLbl.setAttribute('x',30);extLbl.setAttribute('y',H-10);
+  extLbl.setAttribute('font-family','Nunito,sans-serif');extLbl.setAttribute('font-size','11');
+  extLbl.setAttribute('fill','#fff');extLbl.setAttribute('font-weight','700');
+  extLbl.textContent='External: '+exConc+' mM'; svg.appendChild(extLbl);
+  const intLbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+  intLbl.setAttribute('x',cx);intLbl.setAttribute('y',cy+4);
+  intLbl.setAttribute('text-anchor','middle');
+  intLbl.setAttribute('font-family','Nunito,sans-serif');intLbl.setAttribute('font-size','11');
+  intLbl.setAttribute('fill','#fff');intLbl.setAttribute('font-weight','700');
+  intLbl.textContent=inConc+' mM'; svg.appendChild(intLbl);
+}
+
+function updateMetrics() {
+  const diff = exConc - inConc;
+  const wpIn = -(inConc/100).toFixed(2);
+  const wpOut = -(exConc/100).toFixed(2);
+  const flux = Math.abs(diff);
+  document.getElementById('rate-val').textContent = flux;
+  document.getElementById('size-val').textContent = Math.round(cellSize)+'%';
+  document.getElementById('wp-in').textContent = (-inConc/100).toFixed(2);
+  document.getElementById('wp-out').textContent = (-exConc/100).toFixed(2);
+  const rt = document.getElementById('result-type');
+  const rs = document.getElementById('result-sub');
+  if(Math.abs(diff)<3){rt.textContent='Isotonic';rs.textContent='No net water movement';}
+  else if(diff>0){rt.textContent='Hypotonic cell';rs.textContent='Water enters → cell swells';}
+  else{rt.textContent='Hypertonic cell';rs.textContent='Water leaves → cell shrinks';}
+  targetSize = 100 + (inConc-exConc)*0.3;
+  targetSize = Math.max(60,Math.min(140,targetSize));
+}
+
+function moveMolecules() {
+  const cx=W/2,cy=H/2;
+  const cellR=(cellSize/100)*80;
+  molecules.forEach(m=>{
+    m.x+=m.vx; m.y+=m.vy;
+    const dx=m.x-cx,dy=m.y-cy,d=Math.sqrt(dx*dx+dy*dy);
+    if(m.inside && d>cellR-m.r){m.inside=true;const n=Math.sqrt(dx*dx+dy*dy);m.vx=-Math.abs(dx/n)*1.5;m.vy=(Math.random()-.5)*1.5;}
+    if(!m.inside&&(m.x<m.r||m.x>W-m.r)){m.vx*=-1;}
+    if(!m.inside&&(m.y<m.r||m.y>H-m.r)){m.vy*=-1;}
+    // Water molecules can cross if concentration gradient favours it
+    if(m.isWater) {
+      const waterShouldEnter = exConc < inConc;
+      if(waterShouldEnter && d<cellR+5 && d>cellR-5 && !m.inside && Math.random()<0.01){
+        m.inside=true; m.x=cx+(dx/d)*(cellR-10); m.y=cy+(dy/d)*(cellR-10);
+      }
+      if(!waterShouldEnter && d<cellR && Math.random()<0.01){
+        m.inside=false; m.x=cx+(dx/d)*(cellR+12); m.y=cy+(dy/d)*(cellR+12);
+      }
+    }
+  });
+}
+
+initMolecules();
+function loop(){
+  cellSize += (targetSize-cellSize)*0.02;
+  moveMolecules();
+  updateMetrics();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
